@@ -1,0 +1,81 @@
+{
+  "name": "Speech is Cheap: Download Protected Audio to Binary Upload and SRT",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "protected-recording-ready",
+        "authentication": "headerAuth",
+        "options": {}
+      },
+      "id": "webhook-in",
+      "name": "Recording Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [200, 300]
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.body.recording_url || $json.body.RecordingUrl }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "id": "download-audio",
+      "name": "Download Recording",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [440, 300]
+    },
+    {
+      "parameters": {
+        "resource": "transcription",
+        "operation": "transcribe",
+        "audioSource": "binaryFile",
+        "binaryPropertyName": "data",
+        "waitForCompletion": true,
+        "options": {
+          "can_parse_speakers": true,
+          "outputSubtitleFiles": true
+        }
+      },
+      "id": "sic-transcribe-bin",
+      "name": "Speech is Cheap",
+      "type": "@speechischeap/n8n-nodes-speechischeap.speechIsCheap",
+      "typeVersion": 1,
+      "position": [700, 300]
+    }
+  ],
+  "connections": {
+    "Recording Webhook": {
+      "main": [
+        [
+          {
+            "node": "Download Recording",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Recording": {
+      "main": [
+        [
+          {
+            "node": "Speech is Cheap",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

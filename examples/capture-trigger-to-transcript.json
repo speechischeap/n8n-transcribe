@@ -1,0 +1,26 @@
+{
+  "name": "Speech is Cheap: Live Capture Callback to Speaker-Labeled Transcript",
+  "nodes": [
+    {
+      "parameters": {
+        "events": ["COMPLETED"],
+        "authentication": "bearerToken",
+        "options": {
+          "includeTimestamps": true,
+          "useChannelLabels": true,
+          "outputSubtitleFiles": true
+        }
+      },
+      "id": "sic-trigger",
+      "name": "Speech is Cheap Trigger",
+      "type": "@speechischeap/n8n-nodes-speechischeap.speechIsCheapTrigger",
+      "typeVersion": 1,
+      "position": [260, 300]
+    }
+  ],
+  "connections": {},
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

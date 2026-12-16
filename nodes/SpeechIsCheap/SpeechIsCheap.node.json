@@ -1,0 +1,30 @@
+{
+	"node": "@speechischeap/n8n-nodes-speechischeap.speechIsCheap",
+	"nodeVersion": "1.0",
+	"codexVersion": "1.0",
+	"categories": ["Communication", "Utility"],
+	"resources": {
+		"credentialDocumentation": [
+			{
+				"url": "https://docs.speechischeap.com/dashboard/"
+			}
+		],
+		"primaryDocumentation": [
+			{
+				"url": "https://docs.speechischeap.com/jobs-v2/"
+			}
+		]
+	},
+	"alias": [
+		"speech to text",
+		"stt",
+		"asr",
+		"transcription",
+		"audio",
+		"subtitles",
+		"srt",
+		"vtt",
+		"diarization",
+		"split channel"
+	]
+}
