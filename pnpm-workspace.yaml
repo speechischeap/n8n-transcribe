@@ -1,0 +1,11 @@
+allowBuilds:
+  cpu-features: false
+  esbuild: true
+  eslint-plugin-n8n-nodes-base: true
+  isolated-vm: false
+  ssh2: false
+minimumReleaseAgeExclude:
+  - '@n8n/constants@1.5.1'
+  - '@n8n/eslint-plugin-community-nodes@1.7.1'
+  - '@n8n/scan-community-package@1.7.1'
+  - '@n8n/utils@2.7.1'

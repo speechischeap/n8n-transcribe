@@ -1,0 +1,53 @@
+{
+  "name": "Speech is Cheap: Recording URL Webhook to Transcript",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "call-recording-ready",
+        "authentication": "headerAuth",
+        "options": {}
+      },
+      "id": "webhook-in",
+      "name": "Recording Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "resource": "transcription",
+        "operation": "transcribe",
+        "audioSource": "url",
+        "audioUrl": "={{ $json.body.recording_url || $json.body.RecordingUrl }}",
+        "waitForCompletion": true,
+        "options": {
+          "is_split_channel": true,
+          "includeTimestamps": true
+        }
+      },
+      "id": "sic-transcribe",
+      "name": "Speech is Cheap",
+      "type": "@speechischeap/n8n-nodes-speechischeap.speechIsCheap",
+      "typeVersion": 1,
+      "position": [520, 300]
+    }
+  ],
+  "connections": {
+    "Recording Webhook": {
+      "main": [
+        [
+          {
+            "node": "Speech is Cheap",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
