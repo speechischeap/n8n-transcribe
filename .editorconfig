@@ -1,20 +1,24 @@
 root = true
 
 [*]
-charset = utf-8
-indent_style = tab
+indent_style = space
 indent_size = 2
 end_of_line = lf
-insert_final_newline = true
+charset = utf-8
 trim_trailing_whitespace = true
+insert_final_newline = true
 
-[package.json]
-indent_style = space
+[*.{bash,sh,zsh}]
 indent_size = 2
 
-[*.md]
+[*.{json,yaml,yml}]
+indent_size = 2
+
+[*.{md,markdown,mdx}]
 trim_trailing_whitespace = false
 
-[*.yml]
-indent_style = space
-indent_size = 2
+[*.py]
+indent_size = 4
+
+[Makefile]
+indent_style = tab

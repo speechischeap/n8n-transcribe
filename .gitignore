@@ -1,8 +1,16 @@
-node_modules
+# AI
+ai-refs/
+
+# Dependencies and build output
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Environment variables
+.dev.vars
+.env
+.env.production
+
+# macOS-specific files
 .DS_Store
-.tmp
-tmp
-dist
-npm-debug.log*
-yarn.lock
-.vscode/launch.json

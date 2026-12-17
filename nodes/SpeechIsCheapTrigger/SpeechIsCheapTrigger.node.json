@@ -1,0 +1,21 @@
+{
+	"node": "@speechischeap/n8n-nodes-speechischeap.speechIsCheapTrigger",
+	"nodeVersion": "1.0",
+	"codexVersion": "1.0",
+	"categories": ["Communication", "Utility"],
+	"resources": {
+		"primaryDocumentation": [
+			{
+				"url": "https://docs.speechischeap.com/jobs-v2/webhooks/"
+			}
+		]
+	},
+	"alias": [
+		"speech to text",
+		"transcription webhook",
+		"capture callback",
+		"audio callback",
+		"call transcript",
+		"telephony"
+	]
+}
