@@ -108,7 +108,7 @@ export class SpeechIsCheap implements INodeType {
 					{
 						name: 'Get',
 						value: 'get',
-						description: 'Get capture status, channel metadata, and transcription ID',
+						description: 'Get capture status, channel metadata, and transcription ID or skip reason',
 						action: 'Get a capture',
 					},
 				],

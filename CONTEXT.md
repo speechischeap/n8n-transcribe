@@ -21,6 +21,10 @@ _Avoid_: Job ID in user-facing copy
 **Capture**:
 A live-streamed audio session received by Speech is Cheap Capture (`capture.speechischeap.com`), muxed into mono or multi-channel audio, and transcribed automatically.
 
+**Skipped capture**:
+A Capture that ends without a Transcription because it was empty (`no_audio`), shorter than 1 second (`duration_below_minimum`), or shorter than 6 seconds with under 200 ms of audio above -45 dBFS on every track (`silence_only`). It costs nothing and sends no callback.
+_Avoid_: Dropped call, failed capture
+
 **Private transcription**:
 A Transcription whose input URL Speech is Cheap redacts and whose Segments it deletes 12 hours after completion.
 
