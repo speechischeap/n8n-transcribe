@@ -15,13 +15,13 @@ Supports `usableAsTool: true` so n8n AI Agents can call it directly as a tool.
   - **Options**: Language (100 supported codes or auto-detect), split channels (`is_split_channel`), speaker parsing, word timings, audio labels, private transcriptions (`is_private`), minimum confidence, segment duration, timestamps, and optional binary `.srt` / `.vtt` file attachments.
 - **Transcription -> Get**: Fetch a transcription by its Transcription ID (`-sic`) and return formatted text, SRT, VTT, and segments.
 - **Transcription -> Cancel**: Cancel an in-progress transcription so it is not billed.
-- **Capture -> Get**: Inspect a live-stream Capture's status, channels, and Transcription ID.
+- **Capture -> Get**: Inspect a live-stream Capture's status, channels, and Transcription ID. A skipped Capture reports `state: "skipped"` with a `skip_reason`: `no_audio` (empty call), `duration_below_minimum` (hangup under 1 second), or `silence_only` (a call under 6 seconds with under 200 ms of audio above -45 dBFS on every track).
 
 ### Speech is Cheap Trigger (Webhook Trigger)
 
 Starts an n8n workflow when a completion callback arrives from either:
 
-- **Speech is Cheap Capture** (live single-channel or multi-channel telephony audio streams) — automatically maps channel IDs (`A`, `B`, ...) to friendly channel labels (such as `caller` and `agent`) in `text`, `srt`, and `vtt`.
+- **Speech is Cheap Capture** (live single-channel or multi-channel telephony audio streams). Automatically maps channel IDs (`A`, `B`, ...) to friendly channel labels (such as `caller` and `agent`) in `text`, `srt`, and `vtt` for calls 6 seconds and longer. Capture transcribes spoken calls as short as 1 second (calls under 6 seconds transcribe without speaker or channel labels). Before transcription, it skips empty calls, hangups under 1 second, and silent calls under 6 seconds at no cost, and sends no callback for them, so these calls never start a workflow.
 - **Speech is Cheap Jobs API webhooks** (`webhook_url`), including optional correlation query parameters (such as `?ref=episode-42` on raw SRT/VTT webhooks).
 
 Supports:
