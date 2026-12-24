@@ -1,11 +1,17 @@
 import type { IExecuteFunctions, INode, IWebhookFunctions } from 'n8n-workflow';
 import { describe, expect, it, vi } from 'vitest';
 
+import { SpeechIsCheapApi } from '../credentials/SpeechIsCheapApi.credentials';
+import { SpeechIsCheapWebhookApi } from '../credentials/SpeechIsCheapWebhookApi.credentials';
 import binaryFileExample from '../examples/binary-file-to-srt.json';
 import captureTriggerExample from '../examples/capture-trigger-to-transcript.json';
+import googleDriveExample from '../examples/google-drive-to-transcript-and-srt.json';
+import largeFileAsyncExample from '../examples/large-file-async-url-to-trigger.json';
 import webhookUrlExample from '../examples/webhook-url-to-transcript.json';
 import { SpeechIsCheap } from '../nodes/SpeechIsCheap/SpeechIsCheap.node';
+import speechIsCheapCodex from '../nodes/SpeechIsCheap/SpeechIsCheap.node.json';
 import { SpeechIsCheapTrigger } from '../nodes/SpeechIsCheapTrigger/SpeechIsCheapTrigger.node';
+import speechIsCheapTriggerCodex from '../nodes/SpeechIsCheapTrigger/SpeechIsCheapTrigger.node.json';
 
 const MOCK_NODE: INode = {
 	id: 'node-1',
@@ -601,21 +607,131 @@ describe('SpeechIsCheapTrigger webhook node', () => {
 	});
 });
 
+describe('documentation metadata', () => {
+	it('points credentials, inline node codex, and .node.json files to docs.speechischeap.com/n8n/', () => {
+		const apiCred = new SpeechIsCheapApi();
+		const webhookCred = new SpeechIsCheapWebhookApi();
+		const actionNode = new SpeechIsCheap();
+		const triggerNode = new SpeechIsCheapTrigger();
+
+		expect(apiCred.documentationUrl).toBe('https://docs.speechischeap.com/n8n/#add-your-credentials');
+		expect(webhookCred.documentationUrl).toBe(
+			'https://docs.speechischeap.com/n8n/webhooks-and-capture/#configure-authentication',
+		);
+
+		expect(speechIsCheapCodex.resources.primaryDocumentation[0].url).toBe(
+			'https://docs.speechischeap.com/n8n/transcribe-audio/',
+		);
+		expect(speechIsCheapCodex.resources.credentialDocumentation[0].url).toBe(
+			'https://docs.speechischeap.com/n8n/#add-your-credentials',
+		);
+		expect(actionNode.description.codex?.categories).toEqual(speechIsCheapCodex.categories);
+		expect(actionNode.description.codex?.resources).toEqual(speechIsCheapCodex.resources);
+
+		expect(speechIsCheapTriggerCodex.resources.primaryDocumentation[0].url).toBe(
+			'https://docs.speechischeap.com/n8n/webhooks-and-capture/',
+		);
+		expect(speechIsCheapTriggerCodex.resources.credentialDocumentation[0].url).toBe(
+			'https://docs.speechischeap.com/n8n/webhooks-and-capture/#configure-authentication',
+		);
+		expect(triggerNode.description.codex?.categories).toEqual(speechIsCheapTriggerCodex.categories);
+		expect(triggerNode.description.codex?.resources).toEqual(speechIsCheapTriggerCodex.resources);
+	});
+});
+
 describe('example workflows', () => {
-	it('enable webhook authentication and never embed literal secretToken parameters', () => {
-		const examples = [webhookUrlExample, binaryFileExample, captureTriggerExample] as Array<{
-			nodes: Array<{ parameters?: Record<string, unknown>; type: string }>;
+	it('include yellow setup Sticky Notes, enable auth, and never embed secrets or credential IDs', () => {
+		const examples = [
+			webhookUrlExample,
+			binaryFileExample,
+			captureTriggerExample,
+			largeFileAsyncExample,
+			googleDriveExample,
+		] as Array<{
+			name: string;
+			nodes: Array<{
+				credentials?: unknown;
+				name: string;
+				parameters?: Record<string, unknown>;
+				type: string;
+				typeVersion: number;
+			}>;
 		}>;
+
 		for (const wf of examples) {
+			const stickyNotes = wf.nodes.filter((n) => n.type === 'n8n-nodes-base.stickyNote');
+			expect(stickyNotes.length, `${wf.name} should have a Sticky Note`).toBe(1);
+			const note = stickyNotes[0];
+			expect(note.typeVersion).toBe(1);
+			expect(note.parameters?.color).toBeUndefined();
+			const content = String(note.parameters?.content ?? '');
+			expect(content).toContain('### How it works');
+			expect(content).toContain('### Setup');
+			expect(content).not.toMatch(/[—–]/);
+			expect(content).not.toMatch(/\bactivat(e|ed|ing)\b/i);
+			const wordCount = content.trim().split(/\s+/).length;
+			expect(wordCount, `${wf.name} Sticky Note word count`).toBeGreaterThanOrEqual(100);
+			expect(wordCount, `${wf.name} Sticky Note word count`).toBeLessThanOrEqual(220);
+
 			for (const node of wf.nodes) {
+				expect(node.credentials).toBeUndefined();
 				expect(node.parameters?.secretToken).toBeUndefined();
 				if (node.type === 'n8n-nodes-base.webhook') {
 					expect(node.parameters?.authentication).toBe('headerAuth');
 				}
 				if (node.type.endsWith('.speechIsCheapTrigger')) {
-					expect(node.parameters?.authentication).toBe('bearerToken');
+					expect(['bearerToken', 'queryToken']).toContain(node.parameters?.authentication);
 				}
 			}
 		}
+
+		const captureTrigger = captureTriggerExample.nodes.find((n) =>
+			n.type.endsWith('.speechIsCheapTrigger'),
+		);
+		expect(captureTrigger?.parameters?.authentication).toBe('bearerToken');
+
+		const asyncAction = largeFileAsyncExample.nodes.find((n) => n.type.endsWith('.speechIsCheap'));
+		const asyncTrigger = largeFileAsyncExample.nodes.find((n) =>
+			n.type.endsWith('.speechIsCheapTrigger'),
+		);
+		expect(asyncAction?.parameters?.waitForCompletion).toBe(false);
+		expect(
+			String((asyncAction?.parameters?.options as Record<string, unknown> | undefined)?.webhook_url),
+		).toContain('/webhook/REPLACE_WITH_TRIGGER_WEBHOOK_ID/speech-is-cheap');
+		expect(asyncTrigger?.parameters?.authentication).toBe('queryToken');
+
+		const gdriveTrigger = googleDriveExample.nodes.find(
+			(n) => n.type === 'n8n-nodes-base.googleDriveTrigger',
+		);
+		expect(
+			(gdriveTrigger?.parameters?.folderToWatch as Record<string, unknown> | undefined)?.value,
+		).toBe('REPLACE_WITH_GOOGLE_DRIVE_FOLDER_ID');
+
+		const gdriveFilter = googleDriveExample.nodes.find((n) => n.type === 'n8n-nodes-base.filter');
+		expect(gdriveFilter?.name).toBe('Keep Audio and Video');
+		expect(gdriveFilter?.typeVersion).toBe(2.2);
+		const filterConditions = gdriveFilter?.parameters?.conditions as
+			| {
+					combinator?: string;
+					conditions?: Array<{ operator?: { operation?: string }; rightValue?: string }>;
+					options?: { version?: number };
+			  }
+			| undefined;
+		expect(filterConditions?.options?.version).toBe(2);
+		expect(filterConditions?.combinator).toBe('or');
+		expect(filterConditions?.conditions?.map((c) => c.rightValue)).toEqual(['audio/', 'video/']);
+		expect(filterConditions?.conditions?.every((c) => c.operator?.operation === 'startsWith')).toBe(
+			true,
+		);
+
+		const gdriveUpload = googleDriveExample.nodes.find(
+			(n) => n.type === 'n8n-nodes-base.googleDrive' && n.parameters?.operation === 'upload',
+		);
+		expect(gdriveUpload?.name).toBe('Upload SRT Subtitle');
+		expect(gdriveUpload?.typeVersion).toBe(3);
+		expect(gdriveUpload?.parameters?.inputDataFieldName).toBe('srt');
+		expect(
+			(gdriveUpload?.parameters?.folderId as Record<string, unknown> | undefined)?.value,
+		).toBe('REPLACE_WITH_OUTPUT_FOLDER_ID');
 	});
 });

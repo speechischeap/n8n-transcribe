@@ -3,6 +3,18 @@
   "nodes": [
     {
       "parameters": {
+        "content": "### How it works\n\n**Speech is Cheap Trigger** receives live Capture completion callbacks authenticated by Bearer Token, maps channel IDs (`A`, `B`) to friendly Speaker labels (such as `caller` and `agent`) for calls 6 seconds and longer, and outputs timestamps plus `.srt` and `.vtt` subtitle files. Skipped captures (empty calls, hangups under 1 second, and silent calls under 6 seconds) send no callback and never start this workflow.\n\n### Setup\n\n1. Open **Credentials**, create a **Speech is Cheap Webhook API** credential, and store your Capture `callback_secret` as **Secret Token**.\n2. Open **Speech is Cheap Trigger** and select that credential.\n3. Click **Publish**, then copy the trigger's **Production URL** into your Speech is Cheap Capture configuration.\n4. Connect downstream nodes (CRM, Slack, database, or storage) to read `$json.text`, `$json.call_sid`, `$json.channels`, and the `srt` or `vtt` binary files.",
+        "height": 300,
+        "width": 580
+      },
+      "id": "sticky-overview",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [180, -20]
+    },
+    {
+      "parameters": {
         "events": ["COMPLETED"],
         "authentication": "bearerToken",
         "options": {
@@ -15,7 +27,7 @@
       "name": "Speech is Cheap Trigger",
       "type": "@speechischeap/n8n-nodes-speechischeap.speechIsCheapTrigger",
       "typeVersion": 1,
-      "position": [260, 300]
+      "position": [260, 320]
     }
   ],
   "connections": {},

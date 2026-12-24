@@ -3,6 +3,18 @@
   "nodes": [
     {
       "parameters": {
+        "content": "### How it works\n\n**Recording Webhook** accepts an authenticated POST payload containing a protected `recording_url` (or `RecordingUrl`). **Download Recording** fetches the file into **Input Binary Field** `data`, and **Speech is Cheap** uploads that binary payload with Speaker parsing enabled and attaches `.srt` and `.vtt` subtitle files.\n\n### Setup\n\n1. Open **Recording Webhook**, attach a **Header Auth** credential, and validate allowed download hosts before publishing.\n2. Open **Download Recording** and add authentication credentials if your storage or telephony host requires them.\n3. Open **Speech is Cheap** and attach your **Speech is Cheap API** credential from **Credentials**.\n4. Click **Publish**, then send webhooks to **Recording Webhook**'s **Production URL**.\n\nBecause n8n loads binary files into worker memory before uploading, use `large-file-async-url-to-trigger.json` with a pre-signed URL for files over ~100 MB.",
+        "height": 300,
+        "width": 640
+      },
+      "id": "sticky-overview",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [160, -20]
+    },
+    {
+      "parameters": {
         "httpMethod": "POST",
         "path": "protected-recording-ready",
         "authentication": "headerAuth",
@@ -12,7 +24,7 @@
       "name": "Recording Webhook",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
-      "position": [200, 300]
+      "position": [200, 320]
     },
     {
       "parameters": {
@@ -29,7 +41,7 @@
       "name": "Download Recording",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [440, 300]
+      "position": [440, 320]
     },
     {
       "parameters": {
@@ -47,7 +59,7 @@
       "name": "Speech is Cheap",
       "type": "@speechischeap/n8n-nodes-speechischeap.speechIsCheap",
       "typeVersion": 1,
-      "position": [700, 300]
+      "position": [700, 320]
     }
   ],
   "connections": {

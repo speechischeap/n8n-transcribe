@@ -263,6 +263,29 @@ export class SpeechIsCheapTrigger implements INodeType {
 		subtitle: '={{$parameter["events"].join(", ")}}',
 		description:
 			'Starts a workflow when a Speech is Cheap transcription webhook or live capture callback arrives',
+		codex: {
+			categories: ['Communication', 'Utility'],
+			resources: {
+				credentialDocumentation: [
+					{
+						url: 'https://docs.speechischeap.com/n8n/webhooks-and-capture/#configure-authentication',
+					},
+				],
+				primaryDocumentation: [
+					{
+						url: 'https://docs.speechischeap.com/n8n/webhooks-and-capture/',
+					},
+				],
+			},
+			alias: [
+				'speech to text',
+				'transcription webhook',
+				'capture callback',
+				'audio callback',
+				'call transcript',
+				'telephony',
+			],
+		},
 		defaults: {
 			name: 'Speech is Cheap Trigger',
 		},
