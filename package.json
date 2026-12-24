@@ -1,6 +1,6 @@
 {
   "name": "@speechischeap/n8n-nodes-speechischeap",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "n8n community nodes for transcribing audio and receiving live call capture callbacks with Speech is Cheap",
   "license": "MIT",
   "homepage": "https://docs.speechischeap.com/n8n/",
