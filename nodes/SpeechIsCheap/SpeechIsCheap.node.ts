@@ -64,6 +64,33 @@ export class SpeechIsCheap implements INodeType {
 		subtitle: '={{$parameter["operation"] + ": " + $parameter["resource"]}}',
 		description: 'Transcribe audio files and inspect live audio captures with Speech is Cheap',
 		usableAsTool: true,
+		codex: {
+			categories: ['Communication', 'Utility'],
+			resources: {
+				credentialDocumentation: [
+					{
+						url: 'https://docs.speechischeap.com/n8n/#add-your-credentials',
+					},
+				],
+				primaryDocumentation: [
+					{
+						url: 'https://docs.speechischeap.com/n8n/transcribe-audio/',
+					},
+				],
+			},
+			alias: [
+				'speech to text',
+				'stt',
+				'asr',
+				'transcription',
+				'audio',
+				'subtitles',
+				'srt',
+				'vtt',
+				'diarization',
+				'split channel',
+			],
+		},
 		defaults: {
 			name: 'Speech is Cheap',
 		},

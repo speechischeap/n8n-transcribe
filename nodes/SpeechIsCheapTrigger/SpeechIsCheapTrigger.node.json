@@ -4,9 +4,14 @@
 	"codexVersion": "1.0",
 	"categories": ["Communication", "Utility"],
 	"resources": {
+		"credentialDocumentation": [
+			{
+				"url": "https://docs.speechischeap.com/n8n/webhooks-and-capture/#configure-authentication"
+			}
+		],
 		"primaryDocumentation": [
 			{
-				"url": "https://docs.speechischeap.com/jobs-v2/webhooks/"
+				"url": "https://docs.speechischeap.com/n8n/webhooks-and-capture/"
 			}
 		]
 	},

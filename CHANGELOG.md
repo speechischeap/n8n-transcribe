@@ -7,9 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Starter workflows for async large-file URL transcription and Google Drive to SRT
+
 ### Changed
 
 - Document skipped Captures and their `skip_reason`
+- Point node, credential, and package documentation links to `docs.speechischeap.com/n8n/`
+- Update README installation instructions for verified n8n Cloud and self-hosted nodes
 
 ## [1.0.0] - 2026-12-17
 
