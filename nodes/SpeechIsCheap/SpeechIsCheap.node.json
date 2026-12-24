@@ -6,12 +6,12 @@
 	"resources": {
 		"credentialDocumentation": [
 			{
-				"url": "https://docs.speechischeap.com/dashboard/"
+				"url": "https://docs.speechischeap.com/n8n/#add-your-credentials"
 			}
 		],
 		"primaryDocumentation": [
 			{
-				"url": "https://docs.speechischeap.com/jobs-v2/"
+				"url": "https://docs.speechischeap.com/n8n/transcribe-audio/"
 			}
 		]
 	},

@@ -12,7 +12,7 @@ export class SpeechIsCheapWebhookApi implements ICredentialType {
 		dark: 'file:../nodes/SpeechIsCheap/speechischeap.dark.svg',
 	} as const;
 
-	documentationUrl = 'https://docs.speechischeap.com/jobs-v2/webhooks/';
+	documentationUrl = 'https://docs.speechischeap.com/n8n/webhooks-and-capture/#configure-authentication';
 
 	properties: INodeProperties[] = [
 		{

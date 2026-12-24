@@ -1,0 +1,183 @@
+{
+  "name": "Speech is Cheap: Google Drive Audio to Transcript and SRT",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "### How it works\n\n**Google Drive Trigger** watches a folder for new files. **Keep Audio and Video** filters items so only `audio/` and `video/` MIME types continue, preventing upload loops when subtitles are written back to Google Drive. **Download File** pulls the file into **Input Binary Field** `data`, **Speech is Cheap** transcribes it with `.srt` and `.vtt` subtitle attachments, and **Upload SRT Subtitle** saves the `.srt` file to your output folder.\n\n### Setup\n\n1. Attach your Google Drive credential to **Google Drive Trigger**, **Download File**, and **Upload SRT Subtitle**.\n2. Replace `REPLACE_WITH_GOOGLE_DRIVE_FOLDER_ID` on **Google Drive Trigger** and `REPLACE_WITH_OUTPUT_FOLDER_ID` on **Upload SRT Subtitle**.\n3. Attach your **Speech is Cheap API** credential on **Speech is Cheap**, then click **Publish**.\n\nDownloading pulls the file into n8n worker memory. For files over ~100 MB, use `large-file-async-url-to-trigger.json` with a pre-signed URL instead.",
+        "height": 320,
+        "width": 760
+      },
+      "id": "sticky-overview",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [160, -40]
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "triggerOn": "specificFolder",
+        "folderToWatch": {
+          "__rl": true,
+          "value": "REPLACE_WITH_GOOGLE_DRIVE_FOLDER_ID",
+          "mode": "id"
+        },
+        "event": "fileCreated",
+        "options": {}
+      },
+      "id": "gdrive-trigger",
+      "name": "Google Drive Trigger",
+      "type": "n8n-nodes-base.googleDriveTrigger",
+      "typeVersion": 1,
+      "position": [180, 340]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "mime-audio",
+              "leftValue": "={{ $json.mimeType }}",
+              "rightValue": "audio/",
+              "operator": {
+                "type": "string",
+                "operation": "startsWith"
+              }
+            },
+            {
+              "id": "mime-video",
+              "leftValue": "={{ $json.mimeType }}",
+              "rightValue": "video/",
+              "operator": {
+                "type": "string",
+                "operation": "startsWith"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "id": "filter-audio-video",
+      "name": "Keep Audio and Video",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [420, 340]
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "options": {
+          "binaryPropertyName": "data"
+        }
+      },
+      "id": "gdrive-download",
+      "name": "Download File",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [660, 340]
+    },
+    {
+      "parameters": {
+        "resource": "transcription",
+        "operation": "transcribe",
+        "audioSource": "binaryFile",
+        "binaryPropertyName": "data",
+        "waitForCompletion": true,
+        "options": {
+          "outputSubtitleFiles": true
+        }
+      },
+      "id": "sic-transcribe-gdrive",
+      "name": "Speech is Cheap",
+      "type": "@speechischeap/n8n-nodes-speechischeap.speechIsCheap",
+      "typeVersion": 1,
+      "position": [900, 340]
+    },
+    {
+      "parameters": {
+        "operation": "upload",
+        "name": "={{ ($('Download File').item.json.name || $json.id || 'transcript').replace(/\\.[^.]+$/, '') + '.srt' }}",
+        "inputDataFieldName": "srt",
+        "folderId": {
+          "__rl": true,
+          "value": "REPLACE_WITH_OUTPUT_FOLDER_ID",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "id": "gdrive-upload-srt",
+      "name": "Upload SRT Subtitle",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [1140, 340]
+    }
+  ],
+  "connections": {
+    "Google Drive Trigger": {
+      "main": [
+        [
+          {
+            "node": "Keep Audio and Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Keep Audio and Video": {
+      "main": [
+        [
+          {
+            "node": "Download File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download File": {
+      "main": [
+        [
+          {
+            "node": "Speech is Cheap",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Speech is Cheap": {
+      "main": [
+        [
+          {
+            "node": "Upload SRT Subtitle",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

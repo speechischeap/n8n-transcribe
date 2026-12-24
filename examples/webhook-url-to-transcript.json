@@ -3,6 +3,18 @@
   "nodes": [
     {
       "parameters": {
+        "content": "### How it works\n\nThis workflow receives a POST request with a public or pre-signed `recording_url` (or `RecordingUrl`) on **Recording Webhook** and sends it to **Speech is Cheap** using **Audio Source: URL** with Split channels and timestamps enabled.\n\n### Setup\n\n1. Open **Recording Webhook**, attach a **Header Auth** credential, and restrict accepted URLs to trusted origins before publishing.\n2. Open **Speech is Cheap** and attach your **Speech is Cheap API** credential from **Credentials**.\n3. Click **Publish**, then copy **Recording Webhook**'s **Production URL** into your recording provider or calling service.\n\nFor long recordings or files over ~100 MB where synchronous polling may time out, use `large-file-async-url-to-trigger.json` instead.",
+        "height": 290,
+        "width": 560
+      },
+      "id": "sticky-overview",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [180, -20]
+    },
+    {
+      "parameters": {
         "httpMethod": "POST",
         "path": "call-recording-ready",
         "authentication": "headerAuth",
@@ -12,7 +24,7 @@
       "name": "Recording Webhook",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
-      "position": [240, 300]
+      "position": [220, 320]
     },
     {
       "parameters": {
@@ -30,7 +42,7 @@
       "name": "Speech is Cheap",
       "type": "@speechischeap/n8n-nodes-speechischeap.speechIsCheap",
       "typeVersion": 1,
-      "position": [520, 300]
+      "position": [500, 320]
     }
   ],
   "connections": {

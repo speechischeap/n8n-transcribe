@@ -17,7 +17,7 @@ export class SpeechIsCheapApi implements ICredentialType {
 		dark: 'file:../nodes/SpeechIsCheap/speechischeap.dark.svg',
 	} as const;
 
-	documentationUrl = 'https://docs.speechischeap.com/dashboard/';
+	documentationUrl = 'https://docs.speechischeap.com/n8n/#add-your-credentials';
 
 	properties: INodeProperties[] = [
 		{

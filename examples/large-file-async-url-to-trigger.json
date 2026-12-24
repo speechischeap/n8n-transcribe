@@ -1,0 +1,80 @@
+{
+  "name": "Speech is Cheap: Large File Async URL Submission and Trigger",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "### How it works\n\nUse this workflow for audio or video over 25 MB (or over ~100 MB where binary uploads exhaust n8n worker memory) and long files that can outlast synchronous polling. The top flow submits a public or pre-signed URL with **Wait for Completion** turned off. When transcription finishes or fails, Speech is Cheap calls **Speech is Cheap Trigger** in the bottom flow with transcripts and `.srt` and `.vtt` subtitles.\n\n### Setup\n\n1. Attach a **Header Auth** credential to **Audio URL Webhook**, **Speech is Cheap API** to **Speech is Cheap**, and **Speech is Cheap Webhook API** to **Speech is Cheap Trigger** from **Credentials**.\n2. Restrict accepted URLs on **Audio URL Webhook** to trusted origins.\n3. Click **Publish** first. n8n's Test URL listens on only one trigger at a time, so the full round trip requires a published workflow.\n4. Copy **Speech is Cheap Trigger**'s **Production URL** (it includes n8n's `<webhook-id>` path segment: `/webhook/<webhook-id>/speech-is-cheap`), paste it into **Webhook URL** on **Speech is Cheap**, and append `?token=<your-secret>&ref=...`.\n\nBoth triggers run in separate executions, so downstream nodes cannot read the submit run with `$('Node')`. Pass a tracking value in `?ref=` and read `$json.correlation_id` or `$json.query.ref`.",
+        "height": 360,
+        "width": 660
+      },
+      "id": "sticky-overview",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [160, -80]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "large-audio-submit",
+        "authentication": "headerAuth",
+        "options": {}
+      },
+      "id": "webhook-submit",
+      "name": "Audio URL Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [220, 340]
+    },
+    {
+      "parameters": {
+        "resource": "transcription",
+        "operation": "transcribe",
+        "audioSource": "url",
+        "audioUrl": "={{ $json.body.audio_url || $json.body.recording_url }}",
+        "waitForCompletion": false,
+        "options": {
+          "webhook_url": "={{ 'https://REPLACE_WITH_YOUR_N8N_HOST/webhook/REPLACE_WITH_TRIGGER_WEBHOOK_ID/speech-is-cheap?token=REPLACE_WITH_YOUR_WEBHOOK_SECRET&ref=' + encodeURIComponent($json.body.ref || 'recording-1') }}"
+        }
+      },
+      "id": "sic-submit-async",
+      "name": "Speech is Cheap",
+      "type": "@speechischeap/n8n-nodes-speechischeap.speechIsCheap",
+      "typeVersion": 1,
+      "position": [500, 340]
+    },
+    {
+      "parameters": {
+        "events": ["COMPLETED", "FAILED"],
+        "authentication": "queryToken",
+        "queryParamName": "token",
+        "options": {
+          "includeTimestamps": true,
+          "outputSubtitleFiles": true
+        }
+      },
+      "id": "sic-trigger-async",
+      "name": "Speech is Cheap Trigger",
+      "type": "@speechischeap/n8n-nodes-speechischeap.speechIsCheapTrigger",
+      "typeVersion": 1,
+      "position": [220, 560]
+    }
+  ],
+  "connections": {
+    "Audio URL Webhook": {
+      "main": [
+        [
+          {
+            "node": "Speech is Cheap",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
